@@ -67,3 +67,32 @@ document.addEventListener("click", (event) => {
   }
 });
 
+document.addEventListener("submit", (event) => {
+  const form = event.target.closest(".js-rewrite-form");
+  if (!form) return;
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Preparing Your Resume...";
+  }
+  const banner = document.getElementById("rewrite-loading-banner");
+  const stepNode = document.getElementById("rewrite-loading-step");
+  if (banner && stepNode) {
+    banner.style.display = "block";
+    const steps = [
+      "Analyzing your resume...",
+      "Understanding your resume structure...",
+      "Improving your professional summary...",
+      "Optimizing your experience and projects...",
+      "Preserving your original formatting...",
+      "Generating your downloadable resume...",
+    ];
+    let idx = 0;
+    stepNode.textContent = steps[0];
+    setInterval(() => {
+      idx = Math.min(idx + 1, steps.length - 1);
+      stepNode.textContent = steps[idx];
+    }, 1800);
+  }
+});
+

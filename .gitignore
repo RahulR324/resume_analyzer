@@ -12,3 +12,4 @@ staticfiles/
 htmlcov/
 *.log
 .DS_Store
+docs/

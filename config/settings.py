@@ -175,9 +175,9 @@ MAX_RESUME_BYTES = 5 * 1024 * 1024
 ALLOWED_RESUME_EXTENSIONS = {".pdf", ".docx", ".txt"}
 ANALYSIS_HOURLY_LIMIT = int(env("ANALYSIS_HOURLY_LIMIT", "30") or "30")
 
-OPENAI_API_KEY = env("OPENAI_API_KEY", "")
-OPENAI_MODEL = env("OPENAI_MODEL", "gpt-4o-mini")
-OPENAI_BASE_URL = env("OPENAI_BASE_URL", "https://api.openai.com/v1")
+GROQ_API_KEY = env("GROQ_API_KEY", "")
+GROQ_MODEL = env("GROQ_MODEL", "openai/gpt-oss-120b")
+GROQ_BASE_URL = env("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
 
 CACHES = {
     "default": {

@@ -118,6 +118,77 @@
   {% endfor %}
 </section>
 
+<section class="card" id="ai-resume-rewrite">
+  <div class="row" style="margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
+    <div>
+      <h2 style="margin-bottom: 0.25rem;">AI-Enhanced Resume</h2>
+      <p class="muted" style="margin: 0;">ATS-optimized, job-tailored resume rewrite — downloadable in both PDF and Word formats.</p>
+    </div>
+    <div class="page-head__actions" style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+      <form method="post" action="{% url 'analysis:rewrite' analysis.pk %}" class="js-rewrite-form" style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+        {% csrf_token %}
+        <select name="formatting_mode" class="input" aria-label="Resume optimization settings" style="width: auto; min-width: 13rem;">
+          <option value="preserve" {% if not report.ai_resume_rewrite or report.ai_resume_rewrite.formatting_mode == 'preserve' %}selected{% endif %}>Preserve original layout</option>
+          <option value="ats_clean" {% if report.ai_resume_rewrite.formatting_mode == 'ats_clean' %}selected{% endif %}>ATS clean reformat</option>
+        </select>
+        <button class="btn" type="submit">
+          {% if report.ai_resume_rewrite %}Regenerate Resume{% else %}Rewrite My Resume{% endif %}
+        </button>
+      </form>
+      {% if report.ai_resume_rewrite %}
+        <button type="button" class="btn btn--small btn--ghost js-copy" data-copy-el="ai-rewritten-resume">Copy text</button>
+        <a class="btn btn--small" href="{% url 'analysis:rewrite_download' analysis.pk %}?format=pdf">PDF Download</a>
+        <a class="btn btn--small btn--ghost" href="{% url 'analysis:rewrite_download' analysis.pk %}?format=docx">Word Download (.docx)</a>
+        <a class="btn btn--small btn--ghost" href="{% url 'analysis:rewrite_download' analysis.pk %}?format=txt">TXT</a>
+      {% endif %}
+    </div>
+  </div>
+  <div id="rewrite-loading-banner" class="flash flash--info" style="display: none; margin-bottom: 1rem;" role="status" aria-live="polite">
+    <strong id="rewrite-loading-title">Rewriting Your Resume</strong> — <span id="rewrite-loading-step">Analyzing your resume...</span>
+  </div>
+
+  {% if report.ai_resume_rewrite %}
+    {% with ai_rewrite=report.ai_resume_rewrite %}
+      {% if ai_rewrite.validation.warnings %}
+        <div class="flash flash--warning" style="margin-bottom: 1rem;">
+          {% for w in ai_rewrite.validation.warnings %}<div>{{ w }}</div>{% endfor %}
+        </div>
+      {% endif %}
+      {% if ai_rewrite.summary_of_changes %}
+        <div style="margin-bottom: 1rem;">
+          <span class="eyebrow">Key improvements{% if ai_rewrite.formatting_mode == 'preserve' %} · Original Layout Preserved{% endif %}</span>
+          <ul style="margin-top: 0.35rem;">
+            {% for change in ai_rewrite.summary_of_changes %}
+              <li>{{ change }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if ai_rewrite.ats_keywords_added %}
+        <div class="chips" style="margin-bottom: 1rem;">
+          {% for kw in ai_rewrite.ats_keywords_added %}
+            <span class="chip chip--ok">{{ kw }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="split">
+        <div>
+          <h3>Original resume</h3>
+          <pre class="extract" style="max-height: 32rem; overflow: auto;">{{ analysis.resume.extracted_text }}</pre>
+        </div>
+        <div>
+          <h3>AI rewritten resume</h3>
+          <pre class="extract" id="ai-rewritten-resume" style="max-height: 32rem; overflow: auto;">{{ ai_rewrite.rewritten_text }}</pre>
+        </div>
+      </div>
+    {% endwith %}
+  {% else %}
+    <p class="muted" style="margin: 0;">Click <strong>Rewrite My Resume</strong> to create a tailored, ATS-ready version of your resume and compare it side by side with the original.</p>
+  {% endif %}
+</section>
+
 <section class="card">
   <div class="row" style="margin-bottom: 0.75rem;">
     <h2>Cover letter draft</h2>

@@ -51,6 +51,11 @@
     <h2>Tailored cover letter draft</h2>
     <pre class="extract">{{ insights.cover_letter }}</pre>
   {% endif %}
+
+  {% if analysis.report.ai_resume_rewrite.rewritten_text %}
+    <h2>AI-rewritten resume</h2>
+    <pre class="extract">{{ analysis.report.ai_resume_rewrite.rewritten_text }}</pre>
+  {% endif %}
 </article>
 {% endwith %}
 {% endblock %}
